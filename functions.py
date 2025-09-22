@@ -41,3 +41,31 @@ def view_today_rates():
     return True
 
 # view_today_rates()
+
+def view_all_rates():
+    cursor.execute(
+        """
+        select r.base_currency,r.target_currency,r.rate, r.rate_date
+        from rates r
+        inner join(
+        select base_currency,target_currency,MAX(rate_date) as latestdate
+        from rates
+        group by base_currency,target_currency
+        ) t 
+        on r.base_currency = t.base_currency
+        and r.target_currency = t.target_currency
+        and r.rate_date = t.latestdate;
+        """)
+    result = cursor.fetchall()
+    if not result:
+        print("Todays data does not exist")
+        return False
+    print("-"*60)
+    print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
+    print("-"*60)
+    for row in result:
+        base_currency,target_currency,rate,date = row
+        print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
+    return True
+
+view_all_rates()
