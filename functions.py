@@ -32,11 +32,11 @@ def view_today_rates():
     if not result:
         print("Todays data does not exist")
         return False
+    print("-"*40)
+    print(f"{'Base Currency':<15} | {'Target Currency':<15} | {'Rate':<10}")
+    print("-"*40)
     for row in result:
         base_currency,target_currency,rate = row
-        print("-"*40)
-        print(f"{'Base Currency':<15} | {'Target Currency':<15} | {'Rate':<10}")
-        print("-"*40)
         print(f"{base_currency:<15} | {target_currency:<15} | {rate:<10}")
     return True
 

@@ -1,7 +1,7 @@
 import pyodbc
 connection = pyodbc.connect(
     'Driver={SQL Server};'
-    'Server=DESKTOP-7UJ3272\\SQLEXPRESS;' 
+    'Server=DESKTOP-ENNKS2H\\SQLEXPRESS;' 
     'Database=Exchange_Rate;' 
     'Trusted_Connection=yes;')
 
