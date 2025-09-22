@@ -37,7 +37,7 @@ def view_today_rates():
         print("-"*40)
         print(f"{'Base Currency':<15} | {'Target Currency':<15} | {'Rate':<10}")
         print("-"*40)
-        print(f"{base_currency:<5} | {target_currency:<5} | {rate:<5}")
+        print(f"{base_currency:<15} | {target_currency:<15} | {rate:<10}")
     return True
 
 # view_today_rates()

@@ -1,6 +1,6 @@
 --create database Exchange_Rate;
 
-use Exchange_Rate;
+-- use Exchange_Rate;
 
 --create table rates(
 --id int primary key identity (1,1),
@@ -40,5 +40,5 @@ use Exchange_Rate;
 
 --alter table rates 
 --add constraint DF_fetched_at default cast(getdate() as time) for fetched_at;
-select * from rates;
+-- select * from rates;
 
