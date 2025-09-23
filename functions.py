@@ -126,54 +126,61 @@ def all_highest_rate():
         print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
     return True
 
-all_highest_rate()
-
-# not completed
-# def all_highest_rate():
-#     while True:
-#         start_date = input("Enter Start Date format(YYYY-MM-DD): ")
-#         if not date_validate(start_date):
-#             print("Invalid start date")
-#             continue
-#         else:
-#             break        
-#     while True:
-#         end_date = input("Enter End Date format(YYYY-MM-DD): ")
-#         if not date_validate(end_date):
-#             print("Invalid start date")
-#             continue
-#         else:
-#             break
-        
-#     if end_date < start_date:
-#         print("Invalid time line")
-#         return False
-#     cursor.execute(
-#         """
-#         with RankedRates as (
-#             select base_currency,target_currency,rate,rate_date
-#             row_number() over (
-#                 partition by base_currency,target_currency
-#                 order by rate desc, rate_date desc
-#             ) as rn
-#             from rates
-#         )
-#         select base_currency,target_currency,rate,rate_date
-#         from RankedRates
-#         where rn = 1
-#         """,(start_date,end_date))
-#     result = cursor.fetchall()
-#     if not result:
-#         print("Data does not exist")
-#         return False
-#     print("-"*60)
-#     print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
-#     print("-"*60)
-#     for row in result:
-#         base_currency,target_currency,rate,date = row
-#         print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
-#     return True
-    
 # all_highest_rate()
 
+def all_lowest_rate():
+    while True:
+        start_date = input("Enter Start Date format(YYYY-MM-DD): ")
+        if not date_validate(start_date):
+            print("Invalid start date")
+            continue
+        else:
+            break        
 
+    while True:
+        end_date = input("Enter End Date format(YYYY-MM-DD): ")
+        if not date_validate(end_date):
+            print("Invalid end date")
+            continue
+        else:
+            break
+
+    if end_date < start_date:
+        print("Invalid time line")
+        return False
+
+    cursor.execute(
+        """
+        WITH RankedRates AS (
+            SELECT base_currency,
+                   target_currency,
+                   rate,
+                   rate_date,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY base_currency, target_currency
+                       ORDER BY rate ASC, rate_date ASC
+                   ) AS rn
+            FROM rates
+            WHERE rate_date >= ? AND rate_date <= ?
+        )
+        SELECT base_currency, target_currency, rate, rate_date
+        FROM RankedRates
+        WHERE rn = 1;
+        """,
+        (start_date, end_date)
+    )
+
+    result = cursor.fetchall()
+    if not result:
+        print("Data does not exist")
+        return False
+
+    print("-" * 60)
+    print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
+    print("-" * 60)
+    for row in result:
+        base_currency, target_currency, rate, date = row
+        print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
+    return True
+
+all_lowest_rate()
