@@ -183,4 +183,37 @@ def all_lowest_rate():
         print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
     return True
 
-all_lowest_rate()
+# all_lowest_rate()
+
+def search_feature():
+    while True:
+        base = input("Enter Base Currency: ").upper()
+        if not len(base) == 3:
+            print("Too long")
+            continue
+        break
+        
+    while True:
+        target = input("Enter Target Currency: ").upper()
+        if not len(target) == 3:
+            print("Too long")
+            continue
+        break
+    
+    cursor.execute(
+        "select base_currency,target_currency,rate,rate_date from rates where base_currency = ? and target_currency = ? order by rate_date desc",(base,target)
+    )
+    result = cursor.fetchall()
+    if not result:
+        print("Data does not exist")
+        return False
+
+    print("-" * 60)
+    print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
+    print("-" * 60)
+    for row in result:
+        base_currency, target_currency, rate, date = row
+        print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
+    return True
+
+search_feature()
