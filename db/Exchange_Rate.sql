@@ -81,6 +81,7 @@ use Exchange_Rate;
 --group by base_currency,target_currency,rate;
 --- dont use this
 
+--- dont use this
 --select r.base_currency,r.target_currency,r.rate, r.rate_date
 --from rates r
 --inner join(
@@ -111,3 +112,51 @@ use Exchange_Rate;
 --where r.rate_date >= '2025-09-1' and r.rate_date <= '2025-09-30' 
 --group by r.base_currency,r.target_currency
 
+
+--with max_rate_date as(                                                
+--select rate_date
+--from rates
+--where rate = max(rate)
+--group by base_currency,target_currency)
+--select r.base_currency,r.target_currency,max(r.rate) as max_rate,m.rate_date
+--from rates r
+--inner join max_rate_date m
+--on r.rate_date = m.rate_date
+--where r.rate_date >= '2025-09-01' and r.rate_date <= '2025-09-30'
+--group by r.base_currency,r.target_currency,r.rate_date
+                          
+--WITH max_rate_date AS (
+--    SELECT base_currency, target_currency, MAX(rate) AS max_rate
+--    FROM rates
+--    WHERE rate_date >= '2025-09-01' AND rate_date <= '2025-09-30'
+--    GROUP BY base_currency, target_currency
+--)
+--SELECT r.base_currency, r.target_currency, r.rate AS max_rate, r.rate_date
+--FROM rates r
+--INNER JOIN max_rate_date m
+--    ON r.base_currency = m.base_currency
+--    AND r.target_currency = m.target_currency
+--    AND r.rate = m.max_rate
+--WHERE r.rate_date >= '2025-09-01' AND r.rate_date <= '2025-09-30'
+--ORDER BY r.base_currency, r.target_currency;
+--- dont use this
+
+WITH RankedRates AS (
+    SELECT 
+        base_currency,
+        target_currency,
+        rate,
+        rate_date,
+        ROW_NUMBER() OVER (
+            PARTITION BY base_currency, target_currency 
+            ORDER BY rate DESC, rate_date DESC
+        ) AS rn
+    FROM rates
+)
+SELECT 
+    base_currency,
+    target_currency,
+    rate,
+    rate_date
+FROM RankedRates
+WHERE rn = 1;

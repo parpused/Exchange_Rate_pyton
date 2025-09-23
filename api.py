@@ -9,7 +9,7 @@ def fetch_exchange_rate():
 
     if response.status_code == 200:
         data = response.json()
-        print(data)
+        # print(data)
         return{
         "base": data["base"],
         "target": data["rates"].keys(),
