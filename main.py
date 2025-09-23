@@ -25,8 +25,9 @@ while True:
         elif choice == 6:
             search_feature()
         elif choice == 7:
-            print("Existing !")
+            print("Exiting!....")
             break
     else:
         print("Invalid choice")
+        break        
 connection.close()   

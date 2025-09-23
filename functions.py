@@ -9,9 +9,11 @@ def insert_data():
         return False
     for row in data["target"]:
         cursor.execute(
-            "select base_currency,target_currency,rate_date from rates where base_currency = ? and target_currency = ?  and rate_date = ?",
-            (data["base"],row,data["date"],) 
-        )
+            """
+            select base_currency,target_currency,rate_date 
+            from rates 
+            where base_currency = ? and target_currency = ? and rate_date = ?""",
+            (data["base"],row,data["date"],) )
         result = cursor.fetchone()
         if not result:        
             cursor.execute(
@@ -23,11 +25,15 @@ def insert_data():
         print("Data inserted successfuly")
     connection.commit()
     return True
+
 # insert_data()
 
 def view_today_rates():
     cursor.execute(
-        "SELECT base_currency, target_currency, rate FROM rates WHERE rate_date = ?",
+        """SELECT base_currency, target_currency,rate 
+        FROM rates 
+        WHERE rate_date = ?
+        """,
         (str(datetime.date.today()),))
     result = cursor.fetchall()
     if not result:
@@ -79,7 +85,6 @@ def all_highest_rate():
             continue
         else:
             break        
-
     while True:
         end_date = input("Enter End Date format(YYYY-MM-DD): ")
         if not date_validate(end_date):
@@ -87,11 +92,9 @@ def all_highest_rate():
             continue
         else:
             break
-
     if end_date < start_date:
         print("Invalid time line")
         return False
-
     cursor.execute(
         """
         WITH RankedRates AS (
@@ -110,14 +113,11 @@ def all_highest_rate():
         FROM RankedRates
         WHERE rn = 1;
         """,
-        (start_date, end_date)
-    )
-
+        (start_date, end_date))
     result = cursor.fetchall()
     if not result:
         print("Data does not exist")
         return False
-
     print("-" * 60)
     print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
     print("-" * 60)
@@ -136,7 +136,6 @@ def all_lowest_rate():
             continue
         else:
             break        
-
     while True:
         end_date = input("Enter End Date format(YYYY-MM-DD): ")
         if not date_validate(end_date):
@@ -144,11 +143,9 @@ def all_lowest_rate():
             continue
         else:
             break
-
     if end_date < start_date:
         print("Invalid time line")
         return False
-
     cursor.execute(
         """
         WITH RankedRates AS (
@@ -167,14 +164,11 @@ def all_lowest_rate():
         FROM RankedRates
         WHERE rn = 1;
         """,
-        (start_date, end_date)
-    )
-
+        (start_date, end_date))
     result = cursor.fetchall()
     if not result:
         print("Data does not exist")
         return False
-
     print("-" * 60)
     print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
     print("-" * 60)
@@ -188,32 +182,39 @@ def all_lowest_rate():
 def search_feature():
     while True:
         base = input("Enter Base Currency: ").upper()
-        if not len(base) == 3:
-            print("Too long")
+        if not currency_code_validator(base):
+            print("Currency code must be 3 alphabetic letters")
             continue
-        break
-        
+        else:
+            break
     while True:
         target = input("Enter Target Currency: ").upper()
-        if not len(target) == 3:
-            print("Too long")
+        if not currency_code_validator(target):
+            print("Currency code must be 3 alphabetic letters")
             continue
-        break
-    
-    cursor.execute(
-        "select base_currency,target_currency,rate,rate_date from rates where base_currency = ? and target_currency = ? order by rate_date desc",(base,target)
-    )
-    result = cursor.fetchall()
-    if not result:
-        print("Data does not exist")
+        else:
+            break
+    if base != target:
+        cursor.execute(
+            """
+            select base_currency,target_currency,rate,rate_date 
+            from rates 
+            where base_currency = ? and target_currency = ? 
+            order by rate_date desc
+            """,(base,target))
+        result = cursor.fetchall()
+        if not result:
+            print("Data does not exist")
+            return False
+        print("-" * 60)
+        print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
+        print("-" * 60)
+        for row in result:
+            base_currency, target_currency, rate, date = row
+            print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
+        return True
+    else:
+        print(f"You cannot convert {base} to {target}")
         return False
 
-    print("-" * 60)
-    print(f"{'Base Currency':<13} | {'Target Currency':<15} | {'Rate':<10} | {'Date':<10}")
-    print("-" * 60)
-    for row in result:
-        base_currency, target_currency, rate, date = row
-        print(f"{base_currency:<13} | {target_currency:<15} | {rate:<10} | {date:<10}")
-    return True
-
-search_feature()
+# search_feature()
