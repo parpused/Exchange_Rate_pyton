@@ -1,6 +1,6 @@
 import requests
 
-def fetch_exchange_rate():
+def fetch_exchange_rate(base,target):
     API_KEY = "hycATeuB8ULmqJrJr1wY9PccNtS8TsCR"
     url = f"https://api.apilayer.com/exchangerates_data/latest?base=USD&symbols=PKR,EUR"
     headers = {"apikey": API_KEY}

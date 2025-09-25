@@ -2,29 +2,64 @@ from db.connection import *
 from api import *
 import datetime
 from validators import *
+
 def insert_data():
-    data = fetch_exchange_rate()
-    if not data:
-        print("Api failed")
-        return False
-    for row in data["target"]:
-        cursor.execute(
-            """
-            select base_currency,target_currency,rate_date 
-            from rates 
-            where base_currency = ? and target_currency = ? and rate_date = ?""",
-            (data["base"],row,data["date"],) )
-        result = cursor.fetchone()
-        if not result:        
-            cursor.execute(
-                "insert into rates (base_currency,target_currency,rate,rate_date) values(?,?,?,?)",
-                (data["base"],row,data["rates"][row],data["date"],))
+    target_list = []
+    while True:
+        base_currency = input("Enter the base currency: ")  # Add input() to get user input
+        if not currency_code_validator(base_currency):
+            print("Invalid currency code")
+            continue
+        break
+    while True:
+        target_currency = input("Enter the target currency: ")  # Add input()
+        if currency_code_validator(target_currency):
+            target_list.append(target_currency)
+            choice = input("Do you want to add more currency (y/n): ").lower()
+            if choice == "y":
+                continue
+            elif choice == "n":
+                break
+            else:
+                print("Invalid choice")
+                continue  # Continue to allow retry instead of breaking
         else:
-            print(f"The exchange rate for {data['base']} to {row} already exist for today")
-            continue    
-        print("Data inserted successfuly")
-    connection.commit()
-    return True
+            print("Invalid currency code")  # Add error message
+            continue  # Continue to allow retry instead of breaking
+    if base_currency != target_currency:    
+        data = fetch_exchange_rate(base_currency,target_currency)
+        if "base" not in data or "rates" not in data or "date" not in data:
+            print("Invalid api response fromat")
+            return False
+        insert_count = 0
+        for row in data["target"]:
+            cursor.execute(
+                """
+                select base_currency,target_currency,rate_date 
+                from rates 
+                where base_currency = ? and target_currency = ? and rate_date = ?""",
+                (data["base"],row,data["date"],) )
+            result = cursor.fetchone()
+            if not result:        
+                try:
+                    cursor.execute(
+                        "insert into rates (base_currency,target_currency,rate,rate_date) values(?,?,?,?)",
+                        (data["base"],row,data["rates"][row],data["date"],))
+                    insert_count +=1
+                except Exception as e:
+                    print(f"Failed to insert {row}: {e}")    
+            else:
+                print(f"The exchange rate for {data['base']} to {row} already exist for today")
+                continue    
+        if insert_count > 0:
+            print(f"Inserted {insert_count} new rate(s) successfully")
+        else:
+            print("No new data was inserted")
+        connection.commit()
+        return True
+    else:
+        print("Base currency and target currency cannot be same")
+        return False
 
 # insert_data()
 
